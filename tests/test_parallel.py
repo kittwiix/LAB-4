@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
-"""Тесты параллельной проверки и замера производительности."""
+"""Тесты параллельной версии генератора площадей."""
 import pytest
 
-from generators.emails import is_valid_email
-from generators.parallel import (BenchmarkResult, count_valid, generated_emails,
-                                 run_benchmark, split_counts)
+from generators.parallel import (BenchmarkResult, partial_sum, run_benchmark,
+                                 split_counts)
+from generators.rectangles import rectangle_areas
 
 
 def test_split_counts():
@@ -17,16 +17,9 @@ def test_split_uneven():
     assert max(parts) - min(parts) == 1
 
 
-def test_generated_emails_count():
-    emails = list(generated_emails(100, 1))
-    assert len(emails) == 100
-    assert all(email.endswith('@mail.ru') for email in emails)
-
-
-def test_count_valid_matches_filter():
-    emails = list(generated_emails(2000, 3))
-    expected = sum(1 for email in emails if is_valid_email(email))
-    assert count_valid(2000, 3) == expected
+def test_partial_sum():
+    expected = sum(rectangle_areas(100, seed=3))
+    assert partial_sum((100, 3)) == expected
 
 
 def test_benchmark_small():
@@ -34,11 +27,18 @@ def test_benchmark_small():
     assert isinstance(result, BenchmarkResult)
     assert result.total == 4000
     assert result.workers == 2
-    assert result.valid > 0
+    assert result.checksum > 0
     assert result.sequential_time > 0
     assert result.parallel_time > 0
     assert result.speedup > 0
     assert 'ускорение' in str(result)
+
+
+def test_benchmark_parts_match():
+    result = run_benchmark(4000, 2)
+    expected = sum(partial_sum(task) for task in
+                   zip(split_counts(4000, 2), range(7, 9)))
+    assert result.checksum == expected
 
 
 def test_benchmark_bad_total():

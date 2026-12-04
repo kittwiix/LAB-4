@@ -4,23 +4,24 @@ from PySide6.QtWidgets import (QApplication, QHBoxLayout, QLabel, QMainWindow,
                                QMessageBox, QPlainTextEdit, QPushButton,
                                QSpinBox, QTabWidget, QVBoxLayout, QWidget)
 
-from generators.emails import filter_emails
-from generators.multiples import multiples_of_three
-from generators.notes import random_notes, take
+from generators.common import common_even
+from generators.note_lists import build_matrix
 from generators.parallel import run_benchmark
+from generators.rectangles import rectangle_areas
+from generators.take import take
 
-SAMPLE_EMAILS = ('ivan_petrov@mail.ru user@mailru anna_99@yandex.ru '
-                 'bad.mail@ru petrov@mail.ru! oleg@mail.ru')
+SAMPLE_FIRST = '2 4 6 8 10 12 14 16'
+SAMPLE_SECOND = '1 2 4 8 10 20 24 16'
 
 
-class NotesTab(QWidget):
-    """Вкладка задачи 1: генерирую случайные ноты и показываю их списком."""
+class RectanglesTab(QWidget):
+    """Вкладка задачи 1: показываю площади прямоугольников из генератора."""
 
     def __init__(self):
         super().__init__()
         self.count_spin = QSpinBox()
-        self.count_spin.setRange(1, 1_000_000)
-        self.count_spin.setValue(20)
+        self.count_spin.setRange(1, 1000)
+        self.count_spin.setValue(100)
 
         self.generate_button = QPushButton('Сгенерировать')
         self.generate_button.clicked.connect(self.generate)
@@ -29,7 +30,7 @@ class NotesTab(QWidget):
         self.output.setReadOnly(True)
 
         row = QHBoxLayout()
-        row.addWidget(QLabel('Сколько нот взять:'))
+        row.addWidget(QLabel('Сколько площадей:'))
         row.addWidget(self.count_spin)
         row.addWidget(self.generate_button)
         row.addStretch()
@@ -39,36 +40,30 @@ class NotesTab(QWidget):
         layout.addWidget(self.output)
 
     def generate(self):
-        """Беру ноты из генератора и вывожу каждую с новой строки."""
+        """Беру площади из генератора и вывожу каждую с новой строки."""
         count = self.count_spin.value()
-        notes = take(random_notes(count), count)
-        self.output.setPlainText('\n'.join(notes))
+        areas = take(rectangle_areas(count), count)
+        self.output.setPlainText('\n'.join(str(area) for area in areas))
 
 
-class MultiplesTab(QWidget):
-    """Вкладка задачи 2: показываю числа, кратные трём, начиная с введённого."""
+class NoteListsTab(QWidget):
+    """Вкладка задачи 2: собираю матрицу 10x10 из списков нот."""
 
     def __init__(self):
         super().__init__()
-        self.start_spin = QSpinBox()
-        self.start_spin.setRange(-1_000_000, 1_000_000)
-        self.start_spin.setValue(-100)
+        self.length_spin = QSpinBox()
+        self.length_spin.setRange(1, 20)
+        self.length_spin.setValue(10)
 
-        self.count_spin = QSpinBox()
-        self.count_spin.setRange(1, 1000)
-        self.count_spin.setValue(20)
-
-        self.generate_button = QPushButton('Показать числа')
+        self.generate_button = QPushButton('Собрать матрицу')
         self.generate_button.clicked.connect(self.generate)
 
         self.output = QPlainTextEdit()
         self.output.setReadOnly(True)
 
         row = QHBoxLayout()
-        row.addWidget(QLabel('Начало:'))
-        row.addWidget(self.start_spin)
-        row.addWidget(QLabel('Сколько чисел:'))
-        row.addWidget(self.count_spin)
+        row.addWidget(QLabel('Длина списка:'))
+        row.addWidget(self.length_spin)
         row.addWidget(self.generate_button)
         row.addStretch()
 
@@ -77,28 +72,30 @@ class MultiplesTab(QWidget):
         layout.addWidget(self.output)
 
     def generate(self):
-        """Беру первые числа из генератора и вывожу их по одному."""
-        start = self.start_spin.value()
-        count = self.count_spin.value()
-        numbers = take(multiples_of_three(start), count)
-        self.output.setPlainText('\n'.join(str(number) for number in numbers))
+        """Строю матрицу 10x10 и вывожу каждую строку отдельно."""
+        matrix = build_matrix(10, self.length_spin.value())
+        self.output.setPlainText('\n'.join(' '.join(row) for row in matrix))
 
 
-class EmailsTab(QWidget):
-    """Вкладка задачи 3: проверяю адреса и показываю только корректные."""
+class CommonTab(QWidget):
+    """Вкладка задачи 3: ищу общие чётные числа в двух списках."""
 
     def __init__(self):
         super().__init__()
-        self.input_edit = QPlainTextEdit()
-        self.input_edit.setPlainText(SAMPLE_EMAILS)
-        self.input_edit.setMaximumHeight(90)
+        self.first_edit = QPlainTextEdit()
+        self.first_edit.setPlainText(SAMPLE_FIRST)
+        self.first_edit.setMaximumHeight(70)
 
-        self.check_button = QPushButton('Проверить адреса')
+        self.second_edit = QPlainTextEdit()
+        self.second_edit.setPlainText(SAMPLE_SECOND)
+        self.second_edit.setMaximumHeight(70)
+
+        self.check_button = QPushButton('Найти общие чётные')
         self.check_button.clicked.connect(self.check)
 
         self.output = QPlainTextEdit()
         self.output.setReadOnly(True)
-        self.status = QLabel('Введите адреса через пробел')
+        self.status = QLabel('Введите два списка целых чисел')
 
         row = QHBoxLayout()
         row.addWidget(self.check_button)
@@ -106,16 +103,24 @@ class EmailsTab(QWidget):
         row.addStretch()
 
         layout = QVBoxLayout(self)
-        layout.addWidget(QLabel('Адреса через пробел:'))
-        layout.addWidget(self.input_edit)
+        layout.addWidget(QLabel('Первый список:'))
+        layout.addWidget(self.first_edit)
+        layout.addWidget(QLabel('Второй список:'))
+        layout.addWidget(self.second_edit)
         layout.addLayout(row)
         layout.addWidget(self.output)
 
     def check(self):
-        """Отбираю корректные адреса и обновляю счётчик."""
-        valid = filter_emails(self.input_edit.toPlainText())
-        self.output.setPlainText('\n'.join(valid))
-        self.status.setText(f'Корректных адресов: {len(valid)}')
+        """Показываю общие чётные числа и их количество."""
+        try:
+            result = common_even(self.first_edit.toPlainText(),
+                                 self.second_edit.toPlainText())
+        except (TypeError, ValueError) as error:
+            QMessageBox.warning(self, 'Ошибка', str(error))
+            self.status.setText('Ошибка')
+            return
+        self.output.setPlainText('\n'.join(str(number) for number in result))
+        self.status.setText(f'Общих чётных чисел: {len(result)}')
 
 
 class BenchmarkTab(QWidget):
@@ -124,9 +129,9 @@ class BenchmarkTab(QWidget):
     def __init__(self):
         super().__init__()
         self.count_spin = QSpinBox()
-        self.count_spin.setRange(10_000, 2_000_000)
+        self.count_spin.setRange(10_000, 8_000_000)
         self.count_spin.setSingleStep(100_000)
-        self.count_spin.setValue(500_000)
+        self.count_spin.setValue(4_000_000)
 
         self.workers_spin = QSpinBox()
         self.workers_spin.setRange(1, 16)
@@ -140,7 +145,7 @@ class BenchmarkTab(QWidget):
         self.status = QLabel('Замер занимает несколько секунд')
 
         row = QHBoxLayout()
-        row.addWidget(QLabel('Адресов:'))
+        row.addWidget(QLabel('Прямоугольников:'))
         row.addWidget(self.count_spin)
         row.addWidget(QLabel('Процессов:'))
         row.addWidget(self.workers_spin)
@@ -178,14 +183,14 @@ class MainWindow(QMainWindow):
         self.resize(760, 560)
 
         self.tabs = QTabWidget()
-        self.notes_tab = NotesTab()
-        self.multiples_tab = MultiplesTab()
-        self.emails_tab = EmailsTab()
+        self.rectangles_tab = RectanglesTab()
+        self.notes_tab = NoteListsTab()
+        self.common_tab = CommonTab()
         self.benchmark_tab = BenchmarkTab()
 
-        self.tabs.addTab(self.notes_tab, 'Задача 1: ноты')
-        self.tabs.addTab(self.multiples_tab, 'Задача 2: кратные 3')
-        self.tabs.addTab(self.emails_tab, 'Задача 3: email')
+        self.tabs.addTab(self.rectangles_tab, 'Задача 1: прямоугольники')
+        self.tabs.addTab(self.notes_tab, 'Задача 2: списки нот')
+        self.tabs.addTab(self.common_tab, 'Задача 3: общие числа')
         self.tabs.addTab(self.benchmark_tab, 'Параллельный замер')
         self.setCentralWidget(self.tabs)
 

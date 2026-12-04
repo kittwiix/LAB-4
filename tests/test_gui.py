@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Тесты графического интерфейса на PySide6."""
 from generators.gui import MainWindow
-from generators.notes import NOTES
+from generators.note_lists import NOTES
 
 
 def test_main_window_has_four_tabs(qt_app):
@@ -9,37 +9,46 @@ def test_main_window_has_four_tabs(qt_app):
     assert window.tabs.count() == 4
     titles = [window.tabs.tabText(index) for index in range(4)]
     assert titles == [
-        'Задача 1: ноты',
-        'Задача 2: кратные 3',
-        'Задача 3: email',
+        'Задача 1: прямоугольники',
+        'Задача 2: списки нот',
+        'Задача 3: общие числа',
         'Параллельный замер',
     ]
     window.close()
 
 
-def test_notes_tab_generates(qt_app):
+def test_rectangles_tab_generates(qt_app):
     window = MainWindow()
-    window.notes_tab.count_spin.setValue(5)
-    window.notes_tab.generate_button.click()
-    lines = window.notes_tab.output.toPlainText().splitlines()
+    window.rectangles_tab.count_spin.setValue(5)
+    window.rectangles_tab.generate_button.click()
+    lines = window.rectangles_tab.output.toPlainText().splitlines()
     assert len(lines) == 5
-    assert all(note in NOTES for note in lines)
+    assert all(line.isdigit() for line in lines)
     window.close()
 
 
-def test_multiples_tab_generates(qt_app):
+def test_note_lists_tab_builds_matrix(qt_app):
     window = MainWindow()
-    window.multiples_tab.start_spin.setValue(-2)
-    window.multiples_tab.count_spin.setValue(3)
-    window.multiples_tab.generate_button.click()
-    assert window.multiples_tab.output.toPlainText() == '0\n3\n6'
+    window.notes_tab.generate_button.click()
+    rows = window.notes_tab.output.toPlainText().splitlines()
+    assert len(rows) == 10
+    assert all(len(row.split()) == 10 for row in rows)
+    assert all(note in NOTES for row in rows for note in row.split())
     window.close()
 
 
-def test_emails_tab_filters(qt_app):
+def test_common_tab_finds_numbers(qt_app):
     window = MainWindow()
-    window.emails_tab.input_edit.setPlainText('a@mail.ru bad b@mail.ru')
-    window.emails_tab.check_button.click()
-    assert window.emails_tab.output.toPlainText() == 'a@mail.ru\nb@mail.ru'
-    assert window.emails_tab.status.text() == 'Корректных адресов: 2'
+    window.common_tab.check_button.click()
+    assert window.common_tab.output.toPlainText() == '2\n4\n8\n10\n16'
+    assert window.common_tab.status.text() == 'Общих чётных чисел: 5'
+    window.close()
+
+
+def test_benchmark_tab_runs(qt_app):
+    window = MainWindow()
+    window.benchmark_tab.count_spin.setValue(10_000)
+    window.benchmark_tab.workers_spin.setValue(2)
+    window.benchmark_tab.run_button.click()
+    assert 'ускорение' in window.benchmark_tab.output.toPlainText()
     window.close()

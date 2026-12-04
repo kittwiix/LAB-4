@@ -1,0 +1,7 @@
+.venv/
+.vs/
+.git/
+__pycache__/
+.pytest_cache/
+*.pyc
+*.docx

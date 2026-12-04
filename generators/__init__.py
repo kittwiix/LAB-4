@@ -1,21 +1,25 @@
 # -*- coding: utf-8 -*-
-"""Пакет generators: три задания лабораторной работы № 4."""
+"""Пакет generators: три задания лабораторной работы № 4, вариант 8."""
 from generators.checks import check_count, check_int
-from generators.emails import EMAIL_RE, filter_emails, is_valid_email
-from generators.multiples import multiples_of_three
-from generators.notes import NOTES, random_notes, take
+from generators.common import common_even
+from generators.note_lists import NOTES, build_matrix, note_lists
 from generators.parallel import BenchmarkResult, run_benchmark
+from generators.rectangles import LENGTH_MAX, LENGTH_MIN, WIDTH_MAX, WIDTH_MIN, rectangle_areas
+from generators.take import take
 
 __all__ = [
     'BenchmarkResult',
-    'EMAIL_RE',
+    'LENGTH_MAX',
+    'LENGTH_MIN',
     'NOTES',
+    'WIDTH_MAX',
+    'WIDTH_MIN',
+    'build_matrix',
     'check_count',
     'check_int',
-    'filter_emails',
-    'is_valid_email',
-    'multiples_of_three',
-    'random_notes',
+    'common_even',
+    'note_lists',
+    'rectangle_areas',
     'run_benchmark',
     'take',
 ]

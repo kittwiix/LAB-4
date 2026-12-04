@@ -1,27 +1,28 @@
 # -*- coding: utf-8 -*-
-"""ЛР №4, вариант 10. Генераторы и встроенные функции Python."""
+"""ЛР №4, вариант 8. Генераторы и встроенные функции Python."""
 import argparse
 import math
 
-from generators.emails import filter_emails
-from generators.multiples import multiples_of_three
-from generators.notes import random_notes, take
+from generators.common import common_even
+from generators.note_lists import build_matrix
 from generators.parallel import run_benchmark
+from generators.rectangles import rectangle_areas
+from generators.take import take
 
 MENU = """
---- Генераторы и встроенные функции: вариант 10 ---
-1 - Задача 1: 20 случайных нот из генератора
-2 - Задача 2: числа, кратные 3
-3 - Задача 3: фильтрация email-адресов
+--- Генераторы и встроенные функции: вариант 8 ---
+1 - Задача 1: площади прямоугольников
+2 - Задача 2: матрица 10x10 из списков нот
+3 - Задача 3: общие чётные числа
 4 - Параллельный замер (Well-done)
 0 - Выход
 """
 
-SAMPLE_EMAILS = ('ivan_petrov@mail.ru user@mailru anna_99@yandex.ru '
-                 'bad.mail@ru petrov@mail.ru! oleg@mail.ru')
+SAMPLE_FIRST = '2 4 6 8 10 12 14 16'
+SAMPLE_SECOND = '1 2 4 8 10 20 24 16'
 
 
-def read_int(prompt, default=None):
+def read_int(prompt, default=None, minimum=None):
     """Читаю целое число; запятую принимаю как десятичный разделитель."""
     while True:
         text = input(prompt).strip().replace(',', '.')
@@ -35,39 +36,55 @@ def read_int(prompt, default=None):
         if not math.isfinite(value) or value != int(value):
             print('Ошибка: нужно целое число')
             continue
-        return int(value)
+        value = int(value)
+        if minimum is not None and value < minimum:
+            print(f'Ошибка: число должно быть не меньше {minimum}')
+            continue
+        return value
 
 
-def show_notes():
-    """Показываю первые 20 нот из генератора на 1 000 000 значений."""
-    print('Первые 20 нот из 1 000 000:')
-    print(' '.join(take(random_notes(), 20)))
+def print_numbers(numbers, per_line=10):
+    """Вывожу числа по несколько в строке, чтобы экран не растягивался."""
+    for start in range(0, len(numbers), per_line):
+        print(' '.join(str(number) for number in numbers[start:start + per_line]))
 
 
-def show_multiples():
-    """Спрашиваю начало и показываю первые 20 чисел, кратных трём."""
-    start = read_int('Начало поиска (Enter - -100): ', -100)
-    print('Числа, кратные 3:')
-    print(' '.join(str(number) for number in take(multiples_of_three(start), 20)))
+def show_rectangles():
+    """Показываю площади прямоугольников из генератора."""
+    count = read_int('Сколько площадей вывести (Enter - 100): ', 100, 1)
+    areas = take(rectangle_areas(count), count)
+    print(f'Первые {count} площадей:')
+    print_numbers(areas)
 
 
-def show_emails():
-    """Спрашиваю строку адресов и вывожу только корректные."""
-    while True:
-        text = input('Адреса через пробел: ').strip()
-        if text:
-            break
-        print('Ошибка: строка не может быть пустой')
-    valid = filter_emails(text)
-    print('Корректные адреса:')
-    print(' '.join(valid) if valid else 'нет')
-    print(f'Всего корректных: {len(valid)}')
+def show_matrix():
+    """Собираю матрицу 10x10 из списков нот и вывожу её."""
+    size = read_int('Размер матрицы (Enter - 10): ', 10, 1)
+    length = read_int('Длина каждого списка (Enter - 10): ', 10, 1)
+    matrix = build_matrix(size, length)
+    print('Матрица из списков нот:')
+    for row in matrix:
+        print(' '.join(row))
+
+
+def show_common():
+    """Спрашиваю два списка и вывожу общие чётные числа."""
+    first = input('Первый список чисел: ').strip()
+    second = input('Второй список чисел: ').strip()
+    try:
+        result = common_even(first, second)
+    except (TypeError, ValueError) as error:
+        print('Ошибка:', error)
+        return
+    print('Общие чётные числа:')
+    print(' '.join(str(number) for number in result) if result else 'нет')
+    print(f'Всего чисел: {len(result)}')
 
 
 def show_benchmark():
     """Запускаю замер последовательной и параллельной версии."""
-    total = read_int('Сколько адресов (Enter - 1000000): ', 1_000_000)
-    workers = read_int('Сколько процессов (Enter - 4): ', 4)
+    total = read_int('Сколько прямоугольников (Enter - 4000000): ', 4_000_000, 1)
+    workers = read_int('Сколько процессов (Enter - 4): ', 4, 1)
     print('Считаю, это может занять несколько секунд...')
     try:
         result = run_benchmark(total, workers)
@@ -86,11 +103,11 @@ def run_console():
             print('Выход')
             break
         if choice == '1':
-            show_notes()
+            show_rectangles()
         elif choice == '2':
-            show_multiples()
+            show_matrix()
         elif choice == '3':
-            show_emails()
+            show_common()
         elif choice == '4':
             show_benchmark()
         else:
@@ -99,20 +116,20 @@ def run_console():
 
 def run_demo():
     """Показываю готовые примеры без ввода — этот режим запускается в Docker."""
-    print('Задача 1. Первые 20 нот из 1 000 000:')
-    print(' '.join(take(random_notes(), 20)))
+    print('Задача 1. Первые 100 площадей прямоугольников:')
+    print_numbers(take(rectangle_areas(100), 100))
     print()
-    print('Задача 2. Числа, кратные 3, начиная с -100:')
-    numbers = take(multiples_of_three(-100), 20)
-    print(' '.join(str(number) for number in numbers))
+    print('Задача 2. Матрица 10x10 из списков нот:')
+    for row in build_matrix(10, 10):
+        print(' '.join(row))
     print()
-    print('Задача 3. Корректные адреса:')
-    valid = filter_emails(SAMPLE_EMAILS)
-    print(' '.join(valid))
-    print(f'Всего корректных: {len(valid)}')
+    print('Задача 3. Общие чётные числа:')
+    result = common_even(SAMPLE_FIRST, SAMPLE_SECOND)
+    print(' '.join(str(number) for number in result))
+    print(f'Всего чисел: {len(result)}')
     print()
     print('Параллельный замер:')
-    print(run_benchmark(1_000_000, 4))
+    print(run_benchmark(4_000_000, 4))
 
 
 def main():

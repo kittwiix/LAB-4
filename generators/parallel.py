@@ -21,6 +21,7 @@ class BenchmarkResult:
     speedup: float
 
     def __str__(self):
+        """Строка с результатами замера для печати."""
         return (f'прямоугольников: {self.total}, сумма площадей: {self.checksum}; '
                 f'последовательно: {self.sequential_time:.2f} с, '
                 f'параллельно: {self.parallel_time:.2f} с, '

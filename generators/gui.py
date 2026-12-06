@@ -18,6 +18,7 @@ class RectanglesTab(QWidget):
     """Вкладка задачи 1: показываю площади прямоугольников из генератора."""
 
     def __init__(self):
+        """Собираю вкладку площадей прямоугольников: поля ввода и таблицу результатов."""
         super().__init__()
         self.count_spin = QSpinBox()
         self.count_spin.setRange(1, 1000)
@@ -50,6 +51,7 @@ class NoteListsTab(QWidget):
     """Вкладка задачи 2: собираю матрицу 10x10 из списков нот."""
 
     def __init__(self):
+        """Собираю вкладку с генератором списков нот."""
         super().__init__()
         self.length_spin = QSpinBox()
         self.length_spin.setRange(1, 20)
@@ -81,6 +83,7 @@ class CommonTab(QWidget):
     """Вкладка задачи 3: ищу общие чётные числа в двух списках."""
 
     def __init__(self):
+        """Собираю вкладку с общими чётными числами из двух списков."""
         super().__init__()
         self.first_edit = QPlainTextEdit()
         self.first_edit.setPlainText(SAMPLE_FIRST)
@@ -127,6 +130,7 @@ class BenchmarkTab(QWidget):
     """Вкладка Well-done: сравниваю последовательную и параллельную версии."""
 
     def __init__(self):
+        """Собираю вкладку замера скорости последовательного и параллельного вариантов."""
         super().__init__()
         self.count_spin = QSpinBox()
         self.count_spin.setRange(10_000, 8_000_000)
@@ -178,6 +182,7 @@ class MainWindow(QMainWindow):
     """Главное окно: собираю четыре вкладки в QTabWidget."""
 
     def __init__(self):
+        """Собираю главное окно из четырёх вкладок и показываю его."""
         super().__init__()
         self.setWindowTitle('Лабораторная работа № 4 — генераторы Python')
         self.resize(760, 560)

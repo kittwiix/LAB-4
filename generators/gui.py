@@ -21,8 +21,9 @@ class RectanglesTab(QWidget):
         """Собираю вкладку площадей прямоугольников: поля ввода и таблицу результатов."""
         super().__init__()
         self.count_spin = QSpinBox()
-        self.count_spin.setRange(1, 1000)
-        self.count_spin.setValue(100)
+        # по заданию выводим ровно пять значений, больше не разрешаю
+        self.count_spin.setRange(1, 5)
+        self.count_spin.setValue(5)
 
         self.generate_button = QPushButton('Сгенерировать')
         self.generate_button.clicked.connect(self.generate)
